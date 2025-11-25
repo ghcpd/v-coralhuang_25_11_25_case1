@@ -1,0 +1,262 @@
+{
+  "detected_issues": [
+    {
+      "id": 1,
+      "title": "after_commit missing checks",
+      "root_cause": "after_commit accessed session._changes unguarded; no existence or type checking",
+      "status": "fixed"
+    },
+    {
+      "id": 2,
+      "title": "residual _changes between transactions",
+      "root_cause": "no cleanup or reinitialization across commits",
+      "status": "fixed"
+    },
+    {
+      "id": 3,
+      "title": "shared mutable state on global session",
+      "root_cause": "attaching _changes to a global db.session leads to cross-session/thread leakage",
+      "status": "fixed"
+    },
+    {
+      "id": 4,
+      "title": "non-atomic index updates",
+      "root_cause": "index updates could interleave between concurrent commits",
+      "status": "fixed"
+    },
+    {
+      "id": 5,
+      "title": "incomplete tests",
+      "root_cause": "tests did not cover missing/leftover state or rollbacks",
+      "status": "fixed"
+    },
+    {
+      "id": 6,
+      "title": "incorrect event binding",
+      "root_cause": "events were bound to a global session instance instead of Session-level listeners",
+      "status": "fixed"
+    }
+  ],
+  "code_modifications": [
+    {
+      "file": "models.py",
+      "summary": "Reimplemented SearchableMixin to use session.info for per-transaction state, added Session-level event listeners, defensive checks, atomic index updates and cleanup on rollback."
+    },
+    {
+      "file": "test_concurrency.py",
+      "summary": "Added tests covering concurrent commits, missing/leftover states, rollback cleanup, wrong-type handling and transaction isolation."
+    },
+    {
+      "file": "requirements.txt",
+      "summary": "Provisioned runtime and test dependencies."
+    },
+    {
+      "file": "run_test.ps1 / run_test.sh",
+      "summary": "Added reproducible test runner scripts producing raw_results.json and a summarized output.json."
+    }
+  ],
+  "test_results": {
+    "pytest_summary": {
+      "passed": 5,
+      "total": 5,
+      "collected": 5
+    },
+    "raw_report": {
+      "created": 1764038426.1094196,
+      "duration": 0.2256770133972168,
+      "exitcode": 0,
+      "root": "C:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+      "environment": {},
+      "summary": {
+        "passed": 5,
+        "total": 5,
+        "collected": 5
+      },
+      "collectors": [
+        {
+          "nodeid": "",
+          "outcome": "passed",
+          "result": [
+            {
+              "nodeid": "test_concurrency.py",
+              "type": "Module"
+            }
+          ]
+        },
+        {
+          "nodeid": "test_concurrency.py",
+          "outcome": "passed",
+          "result": [
+            {
+              "nodeid": "test_concurrency.py::test_concurrent_updates",
+              "type": "Function",
+              "lineno": 27
+            },
+            {
+              "nodeid": "test_concurrency.py::test_missing_search_changes_does_not_crash",
+              "type": "Function",
+              "lineno": 47
+            },
+            {
+              "nodeid": "test_concurrency.py::test_rollback_cleans_state",
+              "type": "Function",
+              "lineno": 67
+            },
+            {
+              "nodeid": "test_concurrency.py::test_wrong_type_search_changes_is_handled",
+              "type": "Function",
+              "lineno": 88
+            },
+            {
+              "nodeid": "test_concurrency.py::test_concurrent_session_isolation",
+              "type": "Function",
+              "lineno": 107
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_concurrency.py::test_concurrent_updates",
+          "lineno": 27,
+          "outcome": "passed",
+          "keywords": [
+            "test_concurrent_updates",
+            "test_concurrency.py",
+            "v-coralhuang_25_11_25_case1"
+          ],
+          "setup": {
+            "duration": 0.04393579997122288,
+            "outcome": "passed"
+          },
+          "call": {
+            "duration": 0.043385199969634414,
+            "outcome": "passed"
+          },
+          "teardown": {
+            "duration": 0.005486300040502101,
+            "outcome": "passed"
+          }
+        },
+        {
+          "nodeid": "test_concurrency.py::test_missing_search_changes_does_not_crash",
+          "lineno": 47,
+          "outcome": "passed",
+          "keywords": [
+            "test_missing_search_changes_does_not_crash",
+            "test_concurrency.py",
+            "v-coralhuang_25_11_25_case1"
+          ],
+          "setup": {
+            "duration": 0.007136399974115193,
+            "outcome": "passed"
+          },
+          "call": {
+            "duration": 0.00884369999403134,
+            "outcome": "passed"
+          },
+          "teardown": {
+            "duration": 0.004838599998038262,
+            "outcome": "passed"
+          }
+        },
+        {
+          "nodeid": "test_concurrency.py::test_rollback_cleans_state",
+          "lineno": 67,
+          "outcome": "passed",
+          "keywords": [
+            "test_rollback_cleans_state",
+            "test_concurrency.py",
+            "v-coralhuang_25_11_25_case1"
+          ],
+          "setup": {
+            "duration": 0.007003700011409819,
+            "outcome": "passed"
+          },
+          "call": {
+            "duration": 0.0020992999779991806,
+            "outcome": "passed"
+          },
+          "teardown": {
+            "duration": 0.0054793000454083085,
+            "outcome": "passed"
+          }
+        },
+        {
+          "nodeid": "test_concurrency.py::test_wrong_type_search_changes_is_handled",
+          "lineno": 88,
+          "outcome": "passed",
+          "keywords": [
+            "test_wrong_type_search_changes_is_handled",
+            "test_concurrency.py",
+            "v-coralhuang_25_11_25_case1"
+          ],
+          "setup": {
+            "duration": 0.0070303999818861485,
+            "outcome": "passed"
+          },
+          "call": {
+            "duration": 0.003545899991877377,
+            "outcome": "passed"
+          },
+          "teardown": {
+            "duration": 0.004104199993889779,
+            "outcome": "passed"
+          }
+        },
+        {
+          "nodeid": "test_concurrency.py::test_concurrent_session_isolation",
+          "lineno": 107,
+          "outcome": "passed",
+          "keywords": [
+            "test_concurrent_session_isolation",
+            "test_concurrency.py",
+            "v-coralhuang_25_11_25_case1"
+          ],
+          "setup": {
+            "duration": 0.006223600008524954,
+            "outcome": "passed"
+          },
+          "call": {
+            "duration": 0.0322675000061281,
+            "outcome": "passed"
+          },
+          "teardown": {
+            "duration": 0.005294099973980337,
+            "outcome": "passed"
+          }
+        }
+      ],
+      "warnings": [
+        {
+          "message": "The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)",
+          "category": "LegacyAPIWarning",
+          "when": "runtest",
+          "filename": "C:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1\\test_concurrency.py",
+          "lineno": 20
+        },
+        {
+          "message": "The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)",
+          "category": "LegacyAPIWarning",
+          "when": "runtest",
+          "filename": "C:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1\\test_concurrency.py",
+          "lineno": 20
+        },
+        {
+          "message": "The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)",
+          "category": "LegacyAPIWarning",
+          "when": "runtest",
+          "filename": "C:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1\\test_concurrency.py",
+          "lineno": 118
+        },
+        {
+          "message": "The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)",
+          "category": "LegacyAPIWarning",
+          "when": "runtest",
+          "filename": "C:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1\\test_concurrency.py",
+          "lineno": 126
+        }
+      ]
+    }
+  }
+}
