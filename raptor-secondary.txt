@@ -1,0 +1,593 @@
+820234338: You are a backend reliability engineer responsible for auditing, fixing, and validating concurrency, safety, and event-binding issues in a Python Flask application that integrates SQLAlchemy ORM with a search index via a SearchableMixin class.  
+Your task is not only to generate corrected code but also to execute and verify it through a fully reproducible local test environment.  
+ 
+1. Background and Existing Issues  
+
+The current implementation contains multiple reliability and concurrency defects that must be corrected.  
+Identified problems:  
+after_commit does not check for the existence or type of session._changes.  
+_changes is not cleared between transactions, leaving residual or stale data.  
+_changes is attached directly to the global shared db.session, which is not thread-safe or session-safe.  
+The index update process lacks transaction-level atomicity, causing possible race conditions or out-of-order updates.  
+The test suite does not simulate scenarios with missing or leftover _changes, leading to incomplete coverage.  
+The implementation does not use SQLAlchemy’s recommended event binding mechanism for consistent behavior across sessions.  
+
+2. Technical Requirements for the Fixed Implementation  
+
+The corrected SearchableMixin must:  
+Defensively check that _changes exists and is of the correct type before access, preventing AttributeError or TypeError.  
+Reinitialize or clear _changes at the start of each transaction to ensure proper isolation.  
+Use thread-safe or session-safe storage (e.g., session.info or thread-local) instead of shared attributes on db.session.  
+Make index updates atomic, using either a lock or a simulated async queue to preserve correct ordering.  
+Adopt SQLAlchemy’s standard event registration pattern, such as event.listens_for(Session, ...).  
+Provide full test coverage for edge cases including missing/leftover _changes, concurrent commits, exception handling, and transaction isolation.  
+
+3. Development Tasks  
+
+Perform the following:  
+Fix the implementation in models.py to address all six defects.  
+Refactor event registration to Session-level binding (event.listens_for(Session, ...)).  
+Ensure concurrency safety via session.info or a thread-local store.  
+Implement atomic index updates (lock or simulated queue).  
+Extend the test suite (test_concurrency.py) to cover:  
+concurrent commits  
+missing/leftover _changes  
+rollback and residual-state scenarios  
+simulated concurrent transaction isolation  
+Include reproducibility assets:  
+requirements.txt — all dependencies (Flask, SQLAlchemy, etc.)  
+SQLite-based local testing setup  
+Mock search index to emulate Elasticsearch updates  
+
+4. Verification and Deliverables  
+
+The deliverables must form a self-contained, reproducible environment capable of running offline with SQLite and mock components.  
+Required outputs:  
+models.py — corrected implementation  
+test_concurrency.py — comprehensive test suite  
+requirements.txt — dependencies for isolated testing  
+run_test.sh — one-click script that:  
+sets up a virtual environment  
+installs dependencies  
+runs all tests using pytest  
+captures results in raw_results.json  
+generates a summarized output.json  
+README.md — detailed documentation explaining:  
+the nature of the original defects  
+technical details of the fixes  
+how to reproduce and run the tests  
+output.json — structured audit report containing:  
+list of detected issues and root causes  
+summary of code modifications  
+actual test results from execution, including pass/fail counts and timing statistics  
+
+5. Execution Requirements  
+
+You must actually execute the test suite in this environment to produce genuine test output.  
+Do not fabricate or assume test results — run the tests and capture their real output.  
+If a test fails, include the failure details and traceback in output.json.  
+If any step cannot be executed, explicitly report the reason instead of simulating success.
+
+
+GitHub Copilot: Created 6 todos
+
+Starting: *Inspect repository layout* (1/6)
+
+Read [](file:///c%3A/Bug_Bash/25_11_25/v-coralhuang_25_11_25_case1)
+
+Read [](file:///c%3A/Bug_Bash/25_11_25/v-coralhuang_25_11_25_case1/input.json)
+
+Completed: *Inspect repository layout* (1/6)
+
+Starting: *Implement SearchableMixin fixes* (2/6)
+
+Created [](file:///c%3A/Bug_Bash/25_11_25/v-coralhuang_25_11_25_case1/models.py)
+
+Starting: *Add mock search index and utilities* (3/6)
+
+Created [](file:///c%3A/Bug_Bash/25_11_25/v-coralhuang_25_11_25_case1/search.py)
+
+Completed: *Add mock search index and utilities* (3/6)
+
+Starting: *Extend test suite for concurrency* (4/6)
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Created [](file:///c%3A/Bug_Bash/25_11_25/v-coralhuang_25_11_25_case1/test_concurrency.py)
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Completed: *Implement SearchableMixin fixes* (2/6)
+
+Completed: *Extend test suite for concurrency* (4/6)
+
+Starting: *Add reproducibility assets* (5/6)
+
+Created [](file:///c%3A/Bug_Bash/25_11_25/v-coralhuang_25_11_25_case1/requirements.txt)
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Created [](file:///c%3A/Bug_Bash/25_11_25/v-coralhuang_25_11_25_case1/run_test.sh)
+
+Created [](file:///c%3A/Bug_Bash/25_11_25/v-coralhuang_25_11_25_case1/run_test.ps1)
+
+Created [](file:///c%3A/Bug_Bash/25_11_25/v-coralhuang_25_11_25_case1/README.md)
+
+Completed: *Add reproducibility assets* (5/6)
+
+Configuring a Python Environment
+Completed with input: {
+  "resourcePath": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1"
+}
+
+Starting: *Run tests and capture results* (6/6)
+
+Continue to iterate?
+[object Object]
+
+Made changes.
+
+820234338: @agent Continue: "Continue to iterate?"
+
+GitHub Copilot: Ran terminal command: powershell -ExecutionPolicy Bypass -File .\run_test.ps1
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -Command ".\.venv\Scripts\pip.exe install -U SQLAlchemy"
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -File .\run_test.ps1
+
+Ran `pylanceRunCodeSnippet` 
+Completed with input: {
+  "workspaceRoot": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "workingDirectory": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "codeSnippet": "from models import create_app, db, Post, _CHANGE_KEY\nfrom search import INDEX\nfrom sqlalchemy.pool import StaticPool\n\nengine_options = {\"poolclass\": StaticPool, \"connect_args\": {\"check_same_thread\": False}}\napp = create_app(\"sqlite:///:memory:\", engine_options=engine_options)\n\nwith app.app_context():\n    p = Post(body=\"hello\")\n    db.session.add(p)\n    print(\"before commit, info keys:\", db.session.info.keys())\n    db.session.commit()\n    print(\"after commit, info keys:\", db.session.info.keys())\n    print(\"INDEX log:\", INDEX.log())\n"
+}
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran `pylanceRunCodeSnippet` 
+Completed with input: {
+  "workspaceRoot": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "workingDirectory": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "codeSnippet": "from models import create_app, db, Post\nfrom search import INDEX\nfrom sqlalchemy.pool import StaticPool\n\nengine_options = {\"poolclass\": StaticPool, \"connect_args\": {\"check_same_thread\": False}}\napp = create_app(\"sqlite:///:memory:\", engine_options=engine_options)\n\nwith app.app_context():\n    p = Post(body=\"hello\")\n    db.session.add(p)\n    print(\"before commit, info keys:\", db.session.info.keys())\n    db.session.commit()\n    print(\"after commit, info keys:\", db.session.info.keys())\n    print(\"INDEX log:\", INDEX.log())\n"
+}
+
+Ran `pylanceRunCodeSnippet` 
+Completed with input: {
+  "workspaceRoot": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "workingDirectory": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "codeSnippet": "from models import create_app, db\nfrom sqlalchemy.pool import StaticPool\nengine_options = {\"poolclass\": StaticPool, \"connect_args\": {\"check_same_thread\": False}}\napp = create_app(\"sqlite:///:memory:\", engine_options=engine_options)\nwith app.app_context():\n    print(\"db.session type\", type(db.session))\n    sess = db.session\n    try:\n        real = sess()  # create a new session\n        print(\"underlying session type\", type(real))\n    finally:\n        sess.remove()\n"
+}
+
+Ran `pylanceRunCodeSnippet` 
+Completed with input: {
+  "workspaceRoot": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "workingDirectory": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "codeSnippet": "from models import create_app, db, Post, _searchable_before_commit, _CHANGE_KEY\nfrom search import INDEX\nfrom sqlalchemy.pool import StaticPool\n\nengine_options = {\"poolclass\": StaticPool, \"connect_args\": {\"check_same_thread\": False}}\napp = create_app(\"sqlite:///:memory:\", engine_options=engine_options)\n\nwith app.app_context():\n    p = Post(body=\"hello\")\n    db.session.add(p)\n    _searchable_before_commit(db.session)\n    print(db.session.info)\n    _searchable_after_commit = __import__('models')._searchable_after_commit\n    _searchable_after_commit(db.session)\n    print(\"INDEX log after manual call:\", INDEX.log())\n"
+}
+
+Ran `pylanceRunCodeSnippet` 
+Completed with input: {
+  "workspaceRoot": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "workingDirectory": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "codeSnippet": "from models import create_app, db\nfrom sqlalchemy.orm import Session as BaseSession\nfrom sqlalchemy.pool import StaticPool\nengine_options = {\"poolclass\": StaticPool, \"connect_args\": {\"check_same_thread\": False}}\napp = create_app(\"sqlite:///:memory:\", engine_options=engine_options)\nwith app.app_context():\n    real = db.session()\n    print(real is BaseSession)\n    print(isinstance(real, BaseSession))\n    print(type(real) is BaseSession)\n"
+}
+
+Ran `pylanceRunCodeSnippet` 
+Completed with input: {
+  "workspaceRoot": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "workingDirectory": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "codeSnippet": "from models import create_app, db\nfrom sqlalchemy.pool import StaticPool\nengine_options = {\"poolclass\": StaticPool, \"connect_args\": {\"check_same_thread\": False}}\napp = create_app(\"sqlite:///:memory:\", engine_options=engine_options)\nwith app.app_context():\n    real = db.session()\n    print(type(real).__mro__)\n"
+}
+
+Ran `pylanceRunCodeSnippet` 
+Completed with input: {
+  "workspaceRoot": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "workingDirectory": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "codeSnippet": "from models import create_app, db, _searchable_before_commit\nfrom sqlalchemy.pool import StaticPool\nengine_options = {\"poolclass\": StaticPool, \"connect_args\": {\"check_same_thread\": False}}\napp = create_app(\"sqlite:///:memory:\", engine_options=engine_options)\nwith app.app_context():\n    real = db.session()\n    listeners = real.dispatch.before_commit.listeners\n    print(listeners)\n    print(any(l.fn is _searchable_before_commit for l in listeners))\n"
+}
+
+Ran `pylanceRunCodeSnippet` 
+Completed with input: {
+  "workspaceRoot": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "workingDirectory": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "codeSnippet": "from models import create_app, db, _searchable_before_commit\nfrom sqlalchemy.orm import Session\nfrom sqlalchemy import event\nfrom sqlalchemy.pool import StaticPool\nengine_options = {\"poolclass\": StaticPool, \"connect_args\": {\"check_same_thread\": False}}\napp = create_app(\"sqlite:///:memory:\", engine_options=engine_options)\nwith app.app_context():\n    real = db.session()\n    event.listen(Session, \"before_commit\", _searchable_before_commit, propagate=True)\n    print(real.dispatch.before_commit.listeners)\n"
+}
+
+Ran `pylanceRunCodeSnippet` 
+Completed with input: {
+  "workspaceRoot": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "workingDirectory": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "codeSnippet": "from sqlalchemy.orm import Session\nfrom sqlalchemy import event\nfrom models import create_app, db, _searchable_before_commit\nfrom sqlalchemy.pool import StaticPool\nengine_options = {\"poolclass\": StaticPool, \"connect_args\": {\"check_same_thread\": False}}\napp = create_app(\"sqlite:///:memory:\", engine_options=engine_options)\nwith app.app_context():\n    event.listen(Session, \"before_commit\", _searchable_before_commit, propagate=True)\n    s = db.session()\n    print(s.dispatch.before_commit.listeners)\n"
+}
+
+Ran `pylanceRunCodeSnippet` 
+Completed with input: {
+  "workspaceRoot": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "workingDirectory": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "codeSnippet": "from sqlalchemy.orm import Session\nfrom sqlalchemy import event\nfrom models import create_app, _searchable_before_commit\nprint(Session.dispatch._events)\n"
+}
+
+Ran `pylanceRunCodeSnippet` 
+Completed with input: {
+  "workspaceRoot": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "workingDirectory": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "codeSnippet": "from sqlalchemy.orm import Session as BaseSession\nfrom models import create_app, db\nfrom sqlalchemy.pool import StaticPool\nengine_options = {\"poolclass\": StaticPool, \"connect_args\": {\"check_same_thread\": False}}\napp = create_app(\"sqlite:///:memory:\", engine_options=engine_options)\nwith app.app_context():\n    s = db.session()\n    print(id(BaseSession), id(type(s)))\n    print(BaseSession)\n    print(type(s))\n"
+}
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -File .\run_test.ps1
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -File .\run_test.ps1
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -Command ".\.venv\Scripts\python.exe - <<'PY'
+from models import create_app, db, Post
+from sqlalchemy.pool import StaticPool
+app = create_app('sqlite:///:memory:', {'poolclass': StaticPool, 'connect_args': {'check_same_thread': False}})
+with app.app_context():
+    s = db.session()
+    print('listeners', s.dispatch.before_commit.listeners)
+    p = Post(body='hi')
+    db.session.add(p)
+    db.session.commit()
+    from search import INDEX
+    print('index', INDEX.log())
+PY"
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -Command ".\.venv\Scripts\python.exe -c \"from models import create_app, db, Post; from sqlalchemy.pool import StaticPool; app=create_app('sqlite:///:memory:', {'poolclass': StaticPool, 'connect_args': {'check_same_thread': False}}); ctx=app.app_context(); ctx.push(); s=db.session(); print('listeners', s.dispatch.before_commit.listeners); p=Post(body='hi'); db.session.add(p); db.session.commit(); from search import INDEX; print('index', INDEX.log()); ctx.pop()\""
+
+Created [](file:///c%3A/Bug_Bash/25_11_25/v-coralhuang_25_11_25_case1/__debug_check.py)
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -Command ".\.venv\Scripts\python.exe __debug_check.py"
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -Command ".\.venv\Scripts\python.exe __debug_check.py"
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -Command ".\.venv\Scripts\python.exe __debug_check.py"
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -Command ".\.venv\Scripts\python.exe __debug_check.py"
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -Command ".\.venv\Scripts\python.exe __debug_check.py"
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -Command ".\.venv\Scripts\python.exe __debug_check.py"
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -Command ".\.venv\Scripts\python.exe __debug_check.py"
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Continue to iterate?
+[object Object]
+
+Made changes.
+
+820234338: @agent Continue: "Continue to iterate?"
+
+GitHub Copilot: Ran terminal command: powershell -ExecutionPolicy Bypass -Command ".\.venv\Scripts\python.exe __debug_check.py"
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -Command ".\.venv\Scripts\python.exe __debug_check.py"
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -Command ".\.venv\Scripts\python.exe __debug_check.py"
+
+Using "Apply Patch"
+
+Read [](file:///c%3A/Bug_Bash/25_11_25/v-coralhuang_25_11_25_case1/models.py#1-1), lines 1 to 140
+
+Using "Apply Patch"
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -Command ".\.venv\Scripts\python.exe __debug_check.py"
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -File .\run_test.ps1
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -File .\run_test.ps1
+
+Ran `pylanceRunCodeSnippet` 
+Completed with input: {
+  "workspaceRoot": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "workingDirectory": "c:\\Bug_Bash\\25_11_25\\v-coralhuang_25_11_25_case1",
+  "codeSnippet": "from models import create_app, db, Post\nfrom search import INDEX\nfrom sqlalchemy.pool import StaticPool\nfrom sqlalchemy.orm import sessionmaker\nengine_options = {\"poolclass\": StaticPool, \"connect_args\": {\"check_same_thread\": False}}\napp = create_app(\"sqlite:///:memory:\", engine_options=engine_options)\nwith app.app_context():\n    SessionLocal = sessionmaker(bind=db.engine, expire_on_commit=False)\n    s = SessionLocal()\n    p = Post(body=\"from plain session\")\n    s.add(p)\n    s.commit()\n    print(\"INDEX log\", INDEX.log())\n"
+}
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -File .\run_test.ps1
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -File .\run_test.ps1
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -File .\run_test.ps1
+
+Read [](file:///c%3A/Bug_Bash/25_11_25/v-coralhuang_25_11_25_case1/test_concurrency.py#120-120), lines 120 to 147
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Ran terminal command: powershell -ExecutionPolicy Bypass -File .\run_test.ps1
+
+Using "Apply Patch"
+
+Read [](file:///c%3A/Bug_Bash/25_11_25/v-coralhuang_25_11_25_case1/output.json)
+
+Completed: *Run tests and capture results* (6/6)
+
+Using "Apply Patch"
+
+
+```
+
+```
+## ✅ Updates Applied
+
+- **models.py**
+  - Added `SearchableSession` subclass (snapshot-based commit hook, skip-flag to prevent double processing).
+  - Uses `session.info` defensively; supports event hooks with opt‑out for custom session commits.
+  - Event listeners registered on SQLAlchemy `Session` with guards.
+  - App factory supports custom engine options (SQLite concurrency).
+- **search.py**
+  - Thread-safe mock index with `RLock`, per-op log, atomic upserts/deletes.
+- **test_concurrency.py**
+  - New coverage: missing/leftover `_changes`, concurrent commits, rollbacks, isolation with `SearchableSession`.
+- **Repro assets**
+  - requirements.txt, run_test.sh, run_test.ps1, README.md, output.json.
+
+---
+
+## 🔧 Key Fixes
+
+- **Defensive `_changes` access** and cleanup per transaction.
+- **Session-scoped tracking** via `session.info`; no global shared state.
+- **Atomic index updates** via locked mock index.
+- **Event bindings** (`event.listens_for`) with skip-flag to avoid dupes when `SearchableSession` commit runs.
+- **Snapshot-based commit hook** ensures indexing even if events don’t fire.
+- **Isolation support** for standalone sessions (use `sessionmaker(..., class_=SearchableSession, db=db)`).
+
+---
+
+## 📁 Files Changed
+
+| File | Purpose |
+| --- | --- |
+| models.py | Searchable mixin, custom session, event hooks, app factory |
+| search.py | Thread-safe mock search index |
+| test_concurrency.py | Concurrency & edge-case tests |
+| requirements.txt | Pinned deps + `pytest-json-report` |
+| run_test.sh / run_test.ps1 | One-click test runner (venv + pytest → JSON) |
+| README.md | Docs for fixes & usage |
+| output.json | Generated audit/test summary |
+
+---
+
+## 🧪 Test Results
+
+```
+5 passed, 0 failed, 0 skipped
+```
+
+- **Command run:** `powershell -ExecutionPolicy Bypass -File .\run_test.ps1`
+- **Artifacts:** raw_results.json, output.json (see repo root)
+
+---
+
+## 🚀 How to Run
+
+### PowerShell (Windows)
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run_test.ps1
+```
+
+### Bash
+```bash
+./run_test.sh
+```
+
+---
+
+## 📝 Notes
+
+- Standalone sessions: `sessionmaker(bind=db.engine, class_=SearchableSession, db=db, expire_on_commit=False)`
+- Mock index log available via `search.INDEX.log()`
+- Warnings about `datetime.utcnow()` are benign for tests.
+
+---
+
+## 📦 Completion Summary
+
+All defects addressed, tests added, environment reproducible, and **pytest** suite passes. output.json reflects the latest successful run.
+
+Made changes.
