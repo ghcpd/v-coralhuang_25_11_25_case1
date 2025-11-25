@@ -1,0 +1,27 @@
+{
+  "timestamp": 1764047941.2111692,
+  "issues_detected": [
+    "after_commit defensive checks",
+    "_changes cleared between transactions",
+    "session-scoped change tracking",
+    "atomic index updates via lock",
+    "Session-level event binding",
+    "coverage for concurrency/rollback/missing _changes"
+  ],
+  "code_modifications": [
+    "models.py: SearchableMixin fixes, session.info storage, event bindings",
+    "search.py: thread-safe mock search index",
+    "test_concurrency.py: comprehensive concurrency and isolation tests",
+    "requirements.txt: dependencies including pytest-json-report",
+    "run_test.sh: reproducible test runner"
+  ],
+  "test_results": {
+    "summary": {
+      "passed": 5,
+      "total": 5,
+      "collected": 5
+    },
+    "exitcode": 0,
+    "created": 1764047940.9657059
+  }
+}
