@@ -1,0 +1,104 @@
+{
+  "timestamp": "2025-11-25T06:14:24.437012Z",
+  "project_name": "flask_searchablemixin_buggy_version",
+  "test_results": {
+    "total_tests": 8,
+    "passed": 8,
+    "failed": 0,
+    "success_rate": "100.0%",
+    "test_details": [
+      {
+        "name": "test_basic_create",
+        "status": "PASSED",
+        "error": null
+      },
+      {
+        "name": "test_basic_update",
+        "status": "PASSED",
+        "error": null
+      },
+      {
+        "name": "test_basic_delete",
+        "status": "PASSED",
+        "error": null
+      },
+      {
+        "name": "test_multiple_creates",
+        "status": "PASSED",
+        "error": null
+      },
+      {
+        "name": "test_transaction_isolation",
+        "status": "PASSED",
+        "error": null
+      },
+      {
+        "name": "test_after_commit_without_changes",
+        "status": "PASSED",
+        "error": null
+      },
+      {
+        "name": "test_cleanup_on_commit",
+        "status": "PASSED",
+        "error": null
+      },
+      {
+        "name": "test_concurrent_updates",
+        "status": "PASSED",
+        "error": null
+      }
+    ]
+  },
+  "audit_report": {
+    "environment": {
+      "os": "Windows",
+      "python_version": "3.14.0",
+      "framework": "Flask",
+      "orm": "SQLAlchemy"
+    },
+    "identified_issues": [
+      {
+        "issue_id": 1,
+        "title": "No defensive checks for _changes existence or type",
+        "severity": "HIGH",
+        "status": "FIXED",
+        "fix": "Added isinstance() check and safe dict.get() with defensive fallback"
+      },
+      {
+        "issue_id": 2,
+        "title": "Residual _changes left after commit/rollback",
+        "severity": "HIGH",
+        "status": "FIXED",
+        "fix": "Explicit cleanup in after_commit and added after_rollback handler"
+      },
+      {
+        "issue_id": 3,
+        "title": "Shared mutable state on global db.session",
+        "severity": "HIGH",
+        "status": "FIXED",
+        "fix": "Switched to session.info dict for per-session thread-safe storage"
+      },
+      {
+        "issue_id": 4,
+        "title": "No atomicity in index updates during concurrent commits",
+        "severity": "HIGH",
+        "status": "FIXED",
+        "fix": "Added INDEX_LOCK (threading.Lock) for atomic index operations"
+      },
+      {
+        "issue_id": 5,
+        "title": "Incomplete test coverage",
+        "severity": "MEDIUM",
+        "status": "FIXED",
+        "fix": "Extended test suite with comprehensive tests"
+      },
+      {
+        "issue_id": 6,
+        "title": "Improper event binding to db.session instead of Session class",
+        "severity": "MEDIUM",
+        "status": "FIXED",
+        "fix": "Switched to @event.listens_for(Session, ...) decorator pattern"
+      }
+    ]
+  }
+}
